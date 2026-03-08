@@ -1,39 +1,135 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Kawaii Princess Maker: Precious</title>
-    <style>
-        :root { --main-pink: #ff85a2; --soft-pink: #ffe4e1; --eye-color: #555; --hair-color: #ffb7c5; }
-        body { font-family: 'Hiragino Sans', sans-serif; background: #fff5f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
-        
-        #game-container { background: white; border: 6px solid var(--main-pink); border-radius: 40px; width: 480px; padding: 25px; box-shadow: 0 20px 60px rgba(255,133,162,0.3); text-align: center; position: relative; }
+<meta charset="UTF-8">
+<title>レースゲーム</title>
 
-        /* キャラクター描画エリア */
-        #character-canvas { height: 280px; position: relative; background: radial-gradient(circle, #ffffff, #fff0f5); border-radius: 30px; margin-bottom: 20px; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+<style>
+body{
+background:#222;
+color:white;
+text-align:center;
+font-family:sans-serif;
+}
 
-        /* CSSで作った女の子のパーツ */
-        .girl { position: relative; width: 120px; height: 200px; bottom: 20px; transition: transform 0.3s; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+canvas{
+background:#555;
+border:3px solid white;
+}
+</style>
+</head>
 
-        .face { position: absolute; top: 0; left: 10px; width: 100px; height: 100px; background: #ffefdb; border-radius: 50%; z-index: 5; }
-        .hair-back { position: absolute; top: -5px; left: 0; width: 120px; height: 150px; background: var(--hair-color); border-radius: 60px; z-index: 1; }
-        .hair-front { position: absolute; top: -10px; left: 5px; width: 110px; height: 50px; background: var(--hair-color); border-radius: 50px 50px 0 0; z-index: 6; }
-        
-        /* 目（表情で変わる） */
-        .eye { position: absolute; top: 45px; width: 12px; height: 18px; background: var(--eye-color); border-radius: 50%; transition: 0.3s; }
-        .eye.left { left: 25px; } .eye.right { right: 25px; }
-        .blush { position: absolute; top: 65px; width: 20px; height: 8px; background: #ffb6c1; border-radius: 50%; opacity: 0.6; }
-        .blush.left { left: 15px; } .blush.right { right: 15px; }
-        
-        .body-dress { position: absolute; top: 90px; left: 20px; width: 80px; height: 100px; background: var(--main-pink); border-radius: 30px 30px 10px 10px; z-index: 3; transition: 0.5s; }
+<body>
 
-        /* ステータスバー */
-        .stats-area { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        .stat-card { background: var(--soft-pink); border-radius: 15px; padding: 10px; border: 1px solid #ffc0cb; font-weight: bold; color: #d63384; font-size: 14px; }
-        .progress-bg { width: 100%; height: 6px; background: white; border-radius: 3px; margin-top: 5px; overflow: hidden; }
-        .progress-fill { height: 100%; background: var(--main-pink); transition: width 0.3s; }
+<h1>レースゲーム</h1>
+<p>← → キーで操作</p>
+<p>スコア: <span id="score">0</span></p>
 
-        /* 操作ボタン */
-        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        button { background: var(--main-pink); color: white; border: none; padding: 12px; border-radius: 20px; cursor: pointer; font
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+
+let player = {x:180,y:500,width:40,height:70}
+
+let obstacles = []
+
+let keys = {}
+
+let score = 0
+
+document.addEventListener("keydown",e=>keys[e.key]=true)
+document.addEventListener("keyup",e=>keys[e.key]=false)
+
+function spawnObstacle(){
+
+let x = Math.random()*360
+
+obstacles.push({
+x:x,
+y:-80,
+width:40,
+height:70,
+speed:4+score*0.02
+})
+
+}
+
+setInterval(spawnObstacle,1200)
+
+function update(){
+
+if(keys["ArrowLeft"]) player.x -=6
+if(keys["ArrowRight"]) player.x +=6
+
+player.x=Math.max(0,Math.min(canvas.width-player.width,player.x))
+
+obstacles.forEach((o,i)=>{
+
+o.y += o.speed
+
+if(
+player.x < o.x + o.width &&
+player.x + player.width > o.x &&
+player.y < o.y + o.height &&
+player.y + player.height > o.y
+){
+
+alert("ゲームオーバー！ スコア "+score)
+location.reload()
+
+}
+
+if(o.y > canvas.height){
+
+obstacles.splice(i,1)
+score++
+
+}
+
+})
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="yellow"
+
+for(let i=0;i<10;i++){
+
+ctx.fillRect(195,i*60,10,30)
+
+}
+
+ctx.fillStyle="blue"
+ctx.fillRect(player.x,player.y,player.width,player.height)
+
+ctx.fillStyle="red"
+
+obstacles.forEach(o=>{
+ctx.fillRect(o.x,o.y,o.width,o.height)
+})
+
+}
+
+function loop(){
+
+update()
+draw()
+
+document.getElementById("score").textContent=score
+
+requestAnimationFrame(loop)
+
+}
+
+loop()
+
+</script>
+
+</body>
+</html>
